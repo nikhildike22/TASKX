@@ -4,6 +4,8 @@ const port = 3000;
 const connectDb = require("./config/db");
 const mongoose = require('mongoose');
 const authRouter = require("./routes/auth.route");
+const bcrypt = require("bcryptjs");
+const jwt=require("jsonwebtoken");
 require('dotenv').config();
 
 connectDb();
