@@ -1,5 +1,6 @@
 
 const User = require("../models/auth.model");
+const Task = require("../models/task.model");
 const transporeter=require("../config/mailer");
 const otpGenerator = require("otp-generator")
 const bcrypt = require("bcryptjs");
@@ -20,7 +21,7 @@ registerUser= async(req,res)=>{
 
     const token =jwt.sign(
         {id:newUser._id},
-        process.env.JWt_SECRET,
+        process.env.JWT_SECRET,
         {expiresIn:"48h"}
     )
 
@@ -56,7 +57,7 @@ loginUser=async(req,res)=>{
 
      const token= jwt.sign(
         {id:user._id},
-        process.env.JWt_SECRET,
+        process.env.JWT_SECRET,
         {expiresIn:"48h"}
      );
 
@@ -187,12 +188,12 @@ verifyOtp =async (req,res) => {
         }
 
         if(user.otp!==otp || user.otpExpiry < Date.now()){
-            return res.status(404),json({
+            return res.status(404).json({
                 message:"Invalid or Expiry OTP"
             });
         }
 
-        user.otpVerified = true;
+        user.isVerified = true;
         user.otp = null;
         user.otpExpiry = null;
 
@@ -210,6 +211,46 @@ verifyOtp =async (req,res) => {
 
 };
 
+createTask = async(req,res) => {
+    try{
+        const userId = req.user.id;
+
+        const user = await User.findById(userId);
+
+        if(!user){
+            return res.status(404).json({
+                message:"User Not Found"
+            });
+        }
+        if(!user.isVerified){
+           return res.status(403).json({
+                message:"Plaese Verify Your Account Befor creating account"
+            });
+        }
+
+        const {title,description,status} = req.body;
+
+        const task = await Task.create({
+            user:userId,
+            title:title,
+            description:description,
+            status:status,
+        });
+
+        res.status(201).json({
+            message:"Task Created Successfully",
+            date:task
+        });
+
+    }catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "Server Error"
+        });
+    }
+
+};
 
 
-module.exports={registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp};
+
+module.exports={registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp,createTask};
