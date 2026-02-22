@@ -1,7 +1,10 @@
+
 const express = require("express");
 const app=express();
 const port = 3000;
 const connectDb = require("./config/db");
+const mailer = require("./config/mailer");
+
 const mongoose = require('mongoose');
 const authRouter = require("./routes/auth.route");
 const bcrypt = require("bcryptjs");

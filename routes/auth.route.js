@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const {registerUser,loginUser,deleteUser,getProfile} = require("../controllers/auth.controller");
+const {registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp} = require("../controllers/auth.controller");
 const authMiddleware = require("../middlewares/auth.middlewear");
 
 
@@ -11,6 +11,10 @@ router.post("/register",registerUser);
 router.delete("/delete",authMiddleware,deleteUser);
 
 router.get("/getUser",authMiddleware,getProfile);
+
+router.post("/otp",sendOtp);
+
+router.post("/verify",verifyOtp);
 
 module.exports = router;
 

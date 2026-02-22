@@ -1,5 +1,7 @@
 
 const User = require("../models/auth.model");
+const transporeter=require("../config/mailer");
+const otpGenerator = require("otp-generator")
 const bcrypt = require("bcryptjs");
 const jwt=require("jsonwebtoken");
 
@@ -131,6 +133,83 @@ getProfile = async (req, res) => {
 };
 
 
+sendOtp =async (req,res) => {
+    try{
+        const {email} = req.body;
+
+        const user= await User.findOne({email});
+
+        if(!user){
+            return res.status(404).json({
+                message:"User Not Found"
+            });
+        }
+
+        const otp=otpGenerator.generate(6,{
+            upperCaseAlphabets:false,
+            lowerCaseAlphabets:false,
+            specialChars:false,
+        });
+
+        user.otp = otp;
+        user.otpExpiry = Date.now() + 10 * 60 * 1000;
+        await user.save();
+
+        await transporeter.sendMail({
+            from:process.env.EMAIL_USER,
+            to:email,
+            subject:"Your OTP Code",
+            text:`Your OTP is ${otp}\n\nThis OTP will expire in 10 minutes.`,
+        });
+
+        res.status(200).json({
+            message:"OTP Send Successfully"
+        });
+
+    }catch(err){
+        console.log("OTP erroe " ,err);
+        res.status(500).json({
+            message:err.message
+        });
+    }
+
+};
+
+verifyOtp =async (req,res) => {
+    try{
+        const{otp,email} =  req.body;
+        const user = await User.findOne({email});
+
+        if(!user){
+            return res.status(404).json({
+                message:"User Not Found"
+            });
+        }
+
+        if(user.otp!==otp || user.otpExpiry < Date.now()){
+            return res.status(404),json({
+                message:"Invalid or Expiry OTP"
+            });
+        }
+
+        user.otpVerified = true;
+        user.otp = null;
+        user.otpExpiry = null;
+
+        await user.save();
+
+        res.status(200).json({
+            message:"User verified Successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Server Error"
+        });
+    }
+
+};
 
 
-module.exports={registerUser,loginUser,deleteUser,getProfile};
+
+module.exports={registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp};
