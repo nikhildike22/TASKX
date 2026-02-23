@@ -19,6 +19,7 @@ const taskSchema = new mongoose.Schema({
         enum:["Pending","Completed","InProgress"],
         default:"Pending",
     },
+    
 
 },{
     timestamps:true

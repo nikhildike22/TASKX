@@ -1,10 +1,10 @@
 
 const User = require("../models/auth.model");
 const Task = require("../models/task.model");
-const transporeter=require("../config/mailer");
 const otpGenerator = require("otp-generator")
 const bcrypt = require("bcryptjs");
 const jwt=require("jsonwebtoken");
+const sendEmail = require("../utils/sendEmail");
 
 registerUser= async(req,res)=>{
    try{
@@ -155,13 +155,10 @@ sendOtp =async (req,res) => {
         user.otp = otp;
         user.otpExpiry = Date.now() + 10 * 60 * 1000;
         await user.save();
-
-        await transporeter.sendMail({
-            from:process.env.EMAIL_USER,
-            to:email,
-            subject:"Your OTP Code",
-            text:`Your OTP is ${otp}\n\nThis OTP will expire in 10 minutes.`,
-        });
+        const subject ="Your OTP Code";
+        const text=`Your OTP is ${otp}\n\nThis OTP will expire in 10 minutes.`;
+        await sendEmail(email,subject,text);
+       
 
         res.status(200).json({
             message:"OTP Send Successfully"
@@ -211,46 +208,9 @@ verifyOtp =async (req,res) => {
 
 };
 
-createTask = async(req,res) => {
-    try{
-        const userId = req.user.id;
-
-        const user = await User.findById(userId);
-
-        if(!user){
-            return res.status(404).json({
-                message:"User Not Found"
-            });
-        }
-        if(!user.isVerified){
-           return res.status(403).json({
-                message:"Plaese Verify Your Account Befor creating account"
-            });
-        }
-
-        const {title,description,status} = req.body;
-
-        const task = await Task.create({
-            user:userId,
-            title:title,
-            description:description,
-            status:status,
-        });
-
-        res.status(201).json({
-            message:"Task Created Successfully",
-            date:task
-        });
-
-    }catch (err) {
-        console.log(err);
-        res.status(500).json({
-            message: "Server Error"
-        });
-    }
-
-};
 
 
 
-module.exports={registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp,createTask};
+
+
+module.exports={registerUser,loginUser,deleteUser,getProfile,sendOtp,verifyOtp};
