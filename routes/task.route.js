@@ -14,3 +14,7 @@ router.post(
 );
 
 module.exports = router;
+
+
+//1 Api)task upadte
+//2 Api)fetch the task with a preparnce title name (data must send in query) 

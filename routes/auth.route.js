@@ -17,5 +17,11 @@ router.post("/otp",authController.sendOtp);
 router.post("/verify",authController.verifyOtp);
 
 
+//add new route profile dashboard in tahat i  can change password user
+//  name using single route and upload profile in schema all can update
+//  using that single api middlewe and ensure verified 
+// use cludenary to upload profile image 
+// claudanry config in utils
+
 module.exports = router;
 

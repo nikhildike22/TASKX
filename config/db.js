@@ -7,7 +7,7 @@ const connectDb = async() => {
              console.log(mongoose.connection.host)
              console.log("Connection MongoDB");
         } catch (error) {
-            console.log("error is MongoDn is not connectes" + error)
+            console.log("error is MongoDb is not connected" + error)
         }
 }
 
